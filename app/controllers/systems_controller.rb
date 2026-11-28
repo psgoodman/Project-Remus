@@ -35,6 +35,7 @@ class SystemsController < ApplicationController
     if current_user == @system.galaxy.gm
       params.require(:system).permit(
         :name,
+        :ore_reserves,
         :census,
         :max_census,
         :raw,

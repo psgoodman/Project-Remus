@@ -8,11 +8,7 @@
 </div>
 <div class="row">
   <div class="large-11 column">
-    <p>Controlled By: <%= link_to @system.faction.name, galaxy_faction_path(@system.galaxy, @system.faction) %> </p>
-    <p>Census: <%= @system.census%>/<%= @system.max_census%><p>
-    <p>RAW: <%= @system.raw%><p>
-    <p>Infrastructure: <%= @system.infrastructure%><p>
-    <p>Income: <%= @system.income%><p>
+    <p>Ore Reserves: <%= @system.ore_reserves %></p>
     <% if current_user == @system.galaxy.gm %>
       <%= link_to "Edit This System", edit_system_path(@system) %>
     <% end %>
@@ -20,10 +16,20 @@
       <div class="large-5 small-6 column">
         <h3>Connected Systems:</h3>
         <ul>
-        <% @system.linked_systems.each do |link| %>
-          <li><a href="<%=galaxy_system_path(@system.galaxy, link)%>"><%=link.name%></a>
+        <% @system.destination_links.includes(:origin_system).sort_by { |lane| lane.origin_system.name }.each do |lane| %>
+          <li>
+            <%= link_to lane.origin_system.name, galaxy_system_path(@system.galaxy, lane.origin_system) %>
+            <% if current_user == @system.galaxy.gm || current_user&.authority == "admin" %>
+              <%= form_for lane, url: link_path(lane), method: :patch, html: { style: "display: inline;" } do |f| %>
+                length
+                <%= f.number_field :length, min: 1, style: "width: 5rem; display: inline-block;" %>
+                <%= f.submit "Set" %>
+              <% end %>
+            <% else %>
+              (length <%= lane.length %>)
+            <% end %>
           </li>
-        <%end%>
+        <% end %>
         </ul>
       </div>
 

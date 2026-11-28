@@ -1,7 +1,28 @@
 module GalaxiesHelper
+  # Multiplies map distance (in ring units) to get lane length.
+  # A guess to tune after we see real galaxies.
+  LANE_LENGTH_SCALE = 4.0
+  LANE_LENGTH_NOISE = 1.0
+
   def link_systems(system1, system2)
-    system1.add_link(system2)
-    system2.add_link(system1)
+    return if system2.nil?
+    length = lane_length(system1, system2)
+    system1.add_link(system2, length)
+    system2.add_link(system1, length)
+  end
+
+  def map_distance(system1, system2)
+    # Straight-line distance on the map, in ring units. Same polar
+    # geometry as convert_coords, minus the pixel scaling and offset.
+    point1 = Complex.polar(system1.ring, system1.angle * 2 * Math::PI)
+    point2 = Complex.polar(system2.ring, system2.angle * 2 * Math::PI)
+    (point1 - point2).abs
+  end
+
+  def lane_length(system1, system2)
+    noise = rand(1..6) + rand(1..6) - 7 # 2d6 centered on 0, range -5..5
+    raw = map_distance(system1, system2) * LANE_LENGTH_SCALE + noise * LANE_LENGTH_NOISE
+    [raw.round, 1].max
   end
 
   def build_links(systems_array)

@@ -36,9 +36,9 @@ class System < ApplicationRecord
     self.census * self.raw * self.infrastructure
   end
 
-  def add_link(other_system)
+  def add_link(other_system, length)
     if other_system.class == System
-      linked_systems << other_system
+      destination_links.create!(origin_system: other_system, length: length)
     end
   end
 end

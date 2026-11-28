@@ -13,28 +13,8 @@
       </div>
 
       <div class="field">
-        <%= f.label :census %>
-        <%= f.number_field :census %>
-      </div>
-
-      <div class="field">
-        <%= f.label :max_census %>
-        <%= f.number_field :max_census %>
-      </div>
-
-      <div class="field">
-        <%= f.label :raw %>
-        <%= f.number_field :raw %>
-      </div>
-
-      <div class="field">
-        <%= f.label :infrastructure %>
-        <%= f.number_field :infrastructure %>
-      </div>
-
-      <div class="field">
-        <%= f.label :faction_id, "Controlling Faction" %>
-        <%= f.collection_select :faction_id, @system.galaxy.factions, :id, :name %>
+        <%= f.label :ore_reserves, "Ore Reserves" %>
+        <%= f.number_field :ore_reserves, min: 0 %>
       </div>
 
       <div class="actions">
