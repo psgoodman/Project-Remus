@@ -5,9 +5,9 @@
 </div>
 <div class="row" class="back-to-map">
   <p><%= link_to "Back to #{@system.galaxy.name} Map", @system.galaxy %></p>
-<div>
+</div>
 <div class="row">
-  <div class="large-11 columns">
+  <div class="large-11 column">
     <p>Controlled By: <%= link_to @system.faction.name, galaxy_faction_path(@system.galaxy, @system.faction) %> </p>
     <p>Census: <%= @system.census%>/<%= @system.max_census%><p>
     <p>RAW: <%= @system.raw%><p>
@@ -17,7 +17,7 @@
       <%= link_to "Edit This System", edit_system_path(@system) %>
     <% end %>
     <div class="row">
-      <div class="large-5 small-6 columns">
+      <div class="large-5 small-6 column">
         <h3>Connected Systems:</h3>
         <ul>
         <% @system.linked_systems.each do |link| %>
@@ -27,7 +27,7 @@
         </ul>
       </div>
 
-      <div class="large-5 small-6 columns">
+      <div class="large-5 small-6 column">
 
         <h3>System Contents:</h3>
         <ul id="contents">

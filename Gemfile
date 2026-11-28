@@ -20,7 +20,6 @@ gem 'jquery-rails'
 gem 'jbuilder'
 # bundle exec rake doc:rails generates the API under doc/api.
 gem 'sdoc'
-gem 'foundation-rails'
 
 gem 'webpacker'
 gem 'sprockets-rails'
@@ -64,3 +63,7 @@ end
 group :production do
   gem 'rails_12factor'
 end
+
+gem "jsbundling-rails", "~> 1.3"
+
+gem "cssbundling-rails", "~> 1.4"
