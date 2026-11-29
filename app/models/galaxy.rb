@@ -10,6 +10,7 @@ class Galaxy < ApplicationRecord
 
   has_many :factions, dependent: :destroy
   has_many :users, through: :factions
+  has_many :commanders, dependent: :destroy
 
   validates :gm, presence: true
   validates :name, presence: true, uniqueness: true

@@ -1,0 +1,21 @@
+<h1>Commanders in <%= @galaxy.name %></h1>
+
+<p><%= link_to "Back to #{@galaxy.name} Map", @galaxy %></p>
+
+<ul>
+  <% @commanders.each do |commander| %>
+    <li>
+      <%= commander.name %>
+      (played by <%= commander.user.username %>)
+      <%= "- retired" if commander.retired? %>
+      <% if gm_or_admin?(@galaxy) && commander.active? %>
+        <%= button_to "Retire", retire_galaxy_commander_path(@galaxy, commander),
+          method: :patch, form: { style: "display: inline;" } %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<% if gm_or_admin?(@galaxy) %>
+  <p><%= link_to "Add Commander", new_galaxy_commander_path(@galaxy) %></p>
+<% end %>

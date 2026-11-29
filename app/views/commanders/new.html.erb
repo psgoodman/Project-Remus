@@ -1,0 +1,23 @@
+<h1>Add Commander to <%= @galaxy.name %></h1>
+
+<%= form_with model: [@galaxy, @commander], local: true do |f| %>
+  <% if @commander.errors.any? %>
+    <div class="flash flash-alert">
+      <%= @commander.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name %>
+    <%= f.text_field :name %>
+  </div>
+
+  <div class="field">
+    <%= f.label :user_id, "Player" %>
+    <%= f.collection_select :user_id, User.order(:username), :id, :username %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit "Create Commander" %>
+  </div>
+<% end %>
