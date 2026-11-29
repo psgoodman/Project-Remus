@@ -6,13 +6,15 @@
 
 <div class="row">
   <div class="large-12 columns">
-    <h3>Factions Controlled:</h3>
+    <h3>Commanders:</h3>
 
     <ul>
-      <% @user.factions.each do |faction| %>
-        <li><% link_to faction.name, galaxy_path(faction.galaxy) %></li>
+      <% @user.commanders.includes(:galaxy).each do |commander| %>
+        <li>
+          <%= link_to "#{commander.name} (#{commander.galaxy.name})", galaxy_path(commander.galaxy) %>
+          <%= "- retired" if commander.retired? %>
+        </li>
       <% end %>
     </ul>
-
   </div>
 </div>
