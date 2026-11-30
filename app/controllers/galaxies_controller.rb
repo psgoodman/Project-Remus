@@ -22,18 +22,8 @@ class GalaxiesController < ApplicationController
       gm: current_user
     )
     if @galaxy.save
-      base_faction = Faction.create(
-        name: "Unowned",
-        galaxy: @galaxy,
-        user: @galaxy.gm
-      )
-      constructor = GalaxyConstructor.new(
-        galaxy_params[:rings].to_i, base_faction
-        )
-    @galaxy.save
-    @galaxy.systems << constructor.systems.flatten
-    end
-    if @galaxy.save
+      constructor = GalaxyConstructor.new(@galaxy.rings)
+      @galaxy.systems << constructor.systems.flatten
       build_links(@galaxy.systems_by_rings)
       flash[:notice] = 'Galaxy Added.'
       redirect_to '/galaxies'

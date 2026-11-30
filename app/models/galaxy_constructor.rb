@@ -1,7 +1,6 @@
 class GalaxyConstructor
 
-  def initialize(rings, base_faction)
-    @faction = base_faction
+  def initialize(rings)
     name_intake = CSV.read('lib/assets/names.csv')
     @names = []
 
@@ -16,19 +15,7 @@ class GalaxyConstructor
   def generate_system(ring)
     name = @names.sample
     @names.delete(name)
-    max_census = rand(6) + rand(6) + 2
-    raw = rand(10) + rand(10) + 2
-    angle = rand
-    System.new({
-      name: name,
-      census: 0,
-      max_census: max_census,
-      raw: raw,
-      infrastructure: 0,
-      ring: ring,
-      angle: angle,
-      faction: @faction
-    })
+    System.new(name: name, ring: ring, angle: rand)
   end
 
   def build_galaxy(rings)
