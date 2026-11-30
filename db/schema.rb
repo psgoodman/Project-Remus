@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_30_012538) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_042138) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -39,6 +39,33 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_012538) do
     t.datetime "created_at"
     t.datetime "updated_at"
     t.integer "length", default: 5, null: false
+  end
+
+  create_table "ship_designs", force: :cascade do |t|
+    t.bigint "galaxy_id", null: false
+    t.bigint "creator_id"
+    t.string "name", null: false
+    t.string "code", null: false
+    t.text "description"
+    t.text "special_modules"
+    t.integer "projectile_attack", default: 0, null: false
+    t.integer "projectile_defense", default: 0, null: false
+    t.integer "beam_attack", default: 0, null: false
+    t.integer "beam_defense", default: 0, null: false
+    t.integer "jump_power", default: 1, null: false
+    t.integer "mining", default: 0, null: false
+    t.integer "construction", default: 0, null: false
+    t.integer "cargo_capacity", null: false
+    t.integer "size", null: false
+    t.integer "purchase_price"
+    t.jsonb "resource_costs", default: {}, null: false
+    t.integer "build_days"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_id"], name: "index_ship_designs_on_creator_id"
+    t.index ["galaxy_id", "code"], name: "index_ship_designs_on_galaxy_id_and_code", unique: true
+    t.index ["galaxy_id", "name"], name: "index_ship_designs_on_galaxy_id_and_name", unique: true
+    t.index ["galaxy_id"], name: "index_ship_designs_on_galaxy_id"
   end
 
   create_table "systems", force: :cascade do |t|
@@ -73,4 +100,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_012538) do
 
   add_foreign_key "commanders", "galaxies"
   add_foreign_key "commanders", "users"
+  add_foreign_key "ship_designs", "commanders", column: "creator_id", on_delete: :nullify
+  add_foreign_key "ship_designs", "galaxies"
 end
