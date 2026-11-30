@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_28_194316) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_012538) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -25,13 +25,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_194316) do
     t.index ["galaxy_id"], name: "index_commanders_on_galaxy_id"
     t.index ["user_id", "galaxy_id"], name: "index_commanders_one_active_per_user_and_galaxy", unique: true, where: "((status)::text = 'active'::text)"
     t.index ["user_id"], name: "index_commanders_on_user_id"
-  end
-
-  create_table "factions", force: :cascade do |t|
-    t.string "name", null: false
-    t.integer "user_id", null: false
-    t.integer "galaxy_id", null: false
-    t.index ["name", "galaxy_id"], name: "index_factions_on_name_and_galaxy_id", unique: true
   end
 
   create_table "galaxies", force: :cascade do |t|
@@ -51,30 +44,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_28_194316) do
   create_table "systems", force: :cascade do |t|
     t.string "name", null: false
     t.integer "galaxy_id", null: false
-    t.integer "census"
-    t.integer "max_census"
-    t.integer "raw"
-    t.integer "infrastructure"
     t.datetime "created_at"
     t.datetime "updated_at"
     t.integer "ring"
     t.float "angle"
-    t.integer "faction_id", null: false
     t.integer "ore_reserves", default: 0, null: false
-  end
-
-  create_table "unit_classes", force: :cascade do |t|
-    t.string "name", null: false
-    t.text "description"
-    t.integer "faction_id"
-  end
-
-  create_table "units", force: :cascade do |t|
-    t.string "name", null: false
-    t.integer "system_id"
-    t.integer "destination_id"
-    t.integer "faction_id", null: false
-    t.integer "unit_class_id"
   end
 
   create_table "users", force: :cascade do |t|
