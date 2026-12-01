@@ -1,0 +1,45 @@
+<h1>Ship Designs in <%= @galaxy.name %></h1>
+
+<p><%= link_to "Back to #{@galaxy.name} Map", @galaxy %></p>
+
+<% if @ship_designs.empty? %>
+  <p>No designs yet.</p>
+<% end %>
+
+<ul>
+  <% @ship_designs.each do |design| %>
+    <li>
+      <strong><%= design.name %></strong> (code: <%= design.code %>)
+      <ul>
+        <li>Projectile: Attack <%= design.projectile_attack %> / Defense <%= design.projectile_defense %></li>
+        <li>Beam: Attack <%= design.beam_attack %> / Defense <%= design.beam_defense %></li>
+        <li>Jump Power: <%= design.jump_power %></li>
+        <% if design.mining > 0 %>
+          <li>Mining: <%= design.mining %></li>
+        <% end %>
+        <% if design.construction > 0 %>
+          <li>Construction: <%= design.construction %></li>
+        <% end %>
+        <li>Size: <%= design.size %>, Cargo Capacity: <%= design.cargo_capacity %></li>
+        <% if design.special_modules.present? %>
+          <li>Special Modules: <%= design.special_modules %></li>
+        <% end %>
+        <li>
+          Purchase Price:
+          <%= design.purchase_price ? "C#{design.purchase_price}" : "not for sale" %>
+        </li>
+        <li>
+          <% if design.resource_costs.empty? %>
+            Build Cost: can't be built at a shipyard
+          <% else %>
+            Build Cost: <%= design.resource_costs.map { |resource, amount| "#{amount} #{resource}" }.join(", ") %>
+          <% end %>
+          (<%= design.build_days ? "#{design.build_days} days" : "build time not set" %>)
+        </li>
+      </ul>
+      <%= link_to "Edit", edit_galaxy_ship_design_path(@galaxy, design) %>
+    </li>
+  <% end %>
+</ul>
+
+<p><%= link_to "Add Design", new_galaxy_ship_design_path(@galaxy) %></p>

@@ -1,0 +1,107 @@
+<%= form_with model: [@galaxy, @ship_design], local: true do |f| %>
+  <% if @ship_design.errors.any? %>
+    <div class="flash flash-alert">
+      <%= @ship_design.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name %>
+    <%= f.text_field :name %>
+  </div>
+
+  <div class="field">
+    <%= f.label :code, "Code (leave blank to generate one)" %>
+    <%= f.text_field :code %>
+  </div>
+
+  <div class="field">
+    <%= f.label :description %>
+    <%= f.text_area :description, rows: 3 %>
+  </div>
+
+  <div class="field">
+    <%= f.label :special_modules, "Special Modules" %>
+    <%= f.text_area :special_modules, rows: 2 %>
+  </div>
+
+  <% if @ship_design.persisted? %>
+    <p>
+      Stats are locked once a design exists:
+      Projectile <%= @ship_design.projectile_attack %>/<%= @ship_design.projectile_defense %>,
+      Beam <%= @ship_design.beam_attack %>/<%= @ship_design.beam_defense %>,
+      Jump Power <%= @ship_design.jump_power %>,
+      Mining <%= @ship_design.mining %>,
+      Construction <%= @ship_design.construction %>,
+      Size <%= @ship_design.size %>,
+      Cargo Capacity <%= @ship_design.cargo_capacity %>.
+    </p>
+  <% else %>
+    <div class="field">
+      <%= f.label :projectile_attack, "Projectile Attack" %>
+      <%= f.number_field :projectile_attack, min: 0 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :projectile_defense, "Projectile Defense (minimum 1)" %>
+      <%= f.number_field :projectile_defense, min: 1 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :beam_attack, "Beam Attack" %>
+      <%= f.number_field :beam_attack, min: 0 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :beam_defense, "Beam Defense (minimum 1)" %>
+      <%= f.number_field :beam_defense, min: 1 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :jump_power, "Jump Power" %>
+      <%= f.number_field :jump_power, min: 0 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :mining %>
+      <%= f.number_field :mining, min: 0 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :construction %>
+      <%= f.number_field :construction, min: 0 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :size, "Size (leave blank to calculate)" %>
+      <%= f.number_field :size, min: 1 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :cargo_capacity, "Cargo Capacity (leave blank to match Size)" %>
+      <%= f.number_field :cargo_capacity, min: 0 %>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :purchase_price, "Purchase Price in credits (leave blank if not for sale)" %>
+    <%= f.number_field :purchase_price, min: 0 %>
+  </div>
+
+  <div class="field">
+    <%= label_tag :resource_costs_text, "Build Cost, one resource per line, like \"ore: 120\" (leave blank if it can't be built)" %>
+    <%= text_area_tag :resource_costs_text,
+      params[:resource_costs_text] ||
+        @ship_design.resource_costs.map { |resource, amount| "#{resource}: #{amount}" }.join("\n"),
+      rows: 3 %>
+  </div>
+
+  <div class="field">
+    <%= f.label :build_days, "Build Time in days" %>
+    <%= f.number_field :build_days, min: 0 %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit %>
+  </div>
+<% end %>

@@ -11,6 +11,10 @@ class ShipDesign < ApplicationRecord
   belongs_to :galaxy
   belongs_to :creator, class_name: "Commander", optional: true
 
+  # A ship with 0 Defense would be destroyed by zero damage, so 1 is the floor.
+  attribute :projectile_defense, :integer, default: 1
+  attribute :beam_defense, :integer, default: 1
+
   before_validation :normalize_code
   before_validation :normalize_resource_costs
   before_validation :fill_defaults, on: :create
@@ -18,10 +22,10 @@ class ShipDesign < ApplicationRecord
   validates :name, presence: true, uniqueness: { scope: :galaxy_id }
   validates :code, presence: true, uniqueness: { scope: :galaxy_id },
     format: { with: /\A[A-Z0-9][A-Z0-9-]*\z/, message: "can only contain letters, numbers, and hyphens, and must start with a letter or number" }
-  validates :projectile_attack, :projectile_defense, :beam_attack,
-    :beam_defense, :jump_power, :mining, :construction, :cargo_capacity,
+  validates :projectile_attack, :beam_attack, :jump_power, :mining,
+    :construction, :cargo_capacity,
     numericality: { only_integer: true, greater_than_or_equal_to: 0 }
-  validates :size,
+  validates :projectile_defense, :beam_defense, :size,
     numericality: { only_integer: true, greater_than_or_equal_to: 1 }
   validates :purchase_price, :build_days,
     numericality: { only_integer: true, greater_than_or_equal_to: 0 },

@@ -10,6 +10,7 @@ Rails.application.routes.draw do
         patch :retire
       end
     end
+    resources :ship_designs, only: [:index, :new, :create, :edit, :update]
   end
   resources :users, only: [:show]
   resources :systems, only: [:edit, :update]

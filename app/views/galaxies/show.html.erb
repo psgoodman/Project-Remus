@@ -24,6 +24,11 @@
   <div class="large-4 small-6 columns">
     <%= link_to "Commanders", galaxy_commanders_path(@galaxy) %>
   </div>
+  <% if gm_or_admin?(@galaxy) %>
+    <div class="large-4 small-6 columns">
+      <%= link_to "Ship Designs", galaxy_ship_designs_path(@galaxy) %>
+    </div>
+  <% end %>
   <div class="large-4 small-6 columns">
     <% if gm_or_admin?(@galaxy) %>
       <div class="actions">
