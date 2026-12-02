@@ -1,6 +1,7 @@
 class Commander < ApplicationRecord
   belongs_to :user
   belongs_to :galaxy
+  has_many :fleets, dependent: :destroy
 
   enum :status, { active: "active", retired: "retired" }
 

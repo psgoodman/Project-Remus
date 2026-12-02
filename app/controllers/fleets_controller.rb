@@ -1,0 +1,80 @@
+class FleetsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :set_galaxy
+  before_action :require_gm
+  before_action :set_fleet, only: [:show, :edit, :update]
+
+  def index
+    @fleets = @galaxy.fleets.order(:name)
+  end
+
+  def show
+    @ships_in_play = @fleet.ships_in_play.to_a
+    @destroyed_ships = @fleet.destroyed_ships.to_a
+  end
+
+  def new
+    @fleet = Fleet.new
+  end
+
+  def create
+    @fleet = Fleet.new(fleet_params)
+    @fleet.cargo = parse_cargo(params[:cargo_text]) if params.key?(:cargo_text)
+    if commander_in_galaxy? && @fleet.save
+      redirect_to galaxy_fleet_path(@galaxy, @fleet),
+        notice: "Fleet #{@fleet.name} (#{@fleet.commander.name}) created."
+    else
+      render :new
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    @fleet.assign_attributes(fleet_params)
+    @fleet.cargo = parse_cargo(params[:cargo_text]) if params.key?(:cargo_text)
+    if commander_in_galaxy? && @fleet.save
+      redirect_to galaxy_fleet_path(@galaxy, @fleet), notice: "Fleet updated."
+    else
+      render :edit
+    end
+  end
+
+  private
+
+  def set_galaxy
+    @galaxy = Galaxy.find(params[:galaxy_id])
+  end
+
+  def set_fleet
+    @fleet = @galaxy.fleets.find(params[:id])
+  end
+
+  def require_gm
+    require_gm!(@galaxy, "Only the GM can access full fleet info.")
+  end
+
+  def commander_in_galaxy?
+    return true if @fleet.commander.nil? || @fleet.commander.galaxy_id == @galaxy.id
+    @fleet.errors.add(:commander, "isn't in this galaxy")
+    false
+  end
+
+  def fleet_params
+    params.require(:fleet).permit(
+      :name, :commander_id, :origin_system_id, :destination_system_id, :distance_remaining,
+      :credits, :bioplasm, :standing_orders
+    )
+  end
+
+  # Turns text like "ore: 120" (one resource per line) into a hash.
+  # A line with a missing or non-numeric amount is kept as-is, so the
+  # model's validation rejects it with a readable message.
+  def parse_cargo(text)
+    text.to_s.lines.map(&:strip).reject(&:empty?).each_with_object({}) do |line, costs|
+      name, amount = line.split(/[:=]/, 2).map(&:strip)
+      costs[name] = Integer(amount.to_s, 10, exception: false) || amount
+    end
+  end
+end

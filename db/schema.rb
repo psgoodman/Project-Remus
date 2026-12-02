@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_30_042138) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_01_055710) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -25,6 +25,26 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_042138) do
     t.index ["galaxy_id"], name: "index_commanders_on_galaxy_id"
     t.index ["user_id", "galaxy_id"], name: "index_commanders_one_active_per_user_and_galaxy", unique: true, where: "((status)::text = 'active'::text)"
     t.index ["user_id"], name: "index_commanders_on_user_id"
+  end
+
+  create_table "fleets", force: :cascade do |t|
+    t.bigint "commander_id", null: false
+    t.bigint "origin_system_id", null: false
+    t.bigint "destination_system_id", null: false
+    t.string "name", null: false
+    t.integer "distance_remaining", default: 0, null: false
+    t.integer "credits", default: 0, null: false
+    t.integer "bioplasm", default: 0, null: false
+    t.jsonb "cargo", default: {}, null: false
+    t.text "standing_orders"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "flagship_id"
+    t.index ["commander_id", "name"], name: "index_fleets_on_commander_id_and_name", unique: true
+    t.index ["commander_id"], name: "index_fleets_on_commander_id"
+    t.index ["destination_system_id"], name: "index_fleets_on_destination_system_id"
+    t.index ["flagship_id"], name: "index_fleets_on_flagship_id"
+    t.index ["origin_system_id"], name: "index_fleets_on_origin_system_id"
   end
 
   create_table "galaxies", force: :cascade do |t|
@@ -68,6 +88,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_042138) do
     t.index ["galaxy_id"], name: "index_ship_designs_on_galaxy_id"
   end
 
+  create_table "ships", force: :cascade do |t|
+    t.bigint "fleet_id", null: false
+    t.bigint "ship_design_id", null: false
+    t.string "name"
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fleet_id"], name: "index_ships_on_fleet_id"
+    t.index ["ship_design_id"], name: "index_ships_on_ship_design_id"
+  end
+
   create_table "systems", force: :cascade do |t|
     t.string "name", null: false
     t.integer "galaxy_id", null: false
@@ -100,6 +131,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_042138) do
 
   add_foreign_key "commanders", "galaxies"
   add_foreign_key "commanders", "users"
+  add_foreign_key "fleets", "commanders"
+  add_foreign_key "fleets", "ships", column: "flagship_id", on_delete: :nullify
+  add_foreign_key "fleets", "systems", column: "destination_system_id"
+  add_foreign_key "fleets", "systems", column: "origin_system_id"
   add_foreign_key "ship_designs", "commanders", column: "creator_id", on_delete: :nullify
   add_foreign_key "ship_designs", "galaxies"
+  add_foreign_key "ships", "fleets"
+  add_foreign_key "ships", "ship_designs"
 end

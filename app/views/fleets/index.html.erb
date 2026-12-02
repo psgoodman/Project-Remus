@@ -1,0 +1,33 @@
+<h1>Fleets in <%= @galaxy.name %></h1>
+
+<p><%= link_to "Back to #{@galaxy.name} Map", @galaxy %></p>
+
+<% if @fleets.empty? %>
+  <p>No fleets yet.</p>
+<% end %>
+
+<ul>
+  <% @fleets.each do |fleet| %>
+    <li>
+      <strong><%= link_to fleet.name, galaxy_fleet_path(@galaxy, fleet) %></strong>
+      (<%= fleet.commander.name %>)
+      <ul>
+        <li>
+          Location:
+          <% if fleet.in_system? %>
+            <%= fleet.origin_system.name %>
+          <% else %>
+            In transit from <%= fleet.origin_system.name %> to
+            <%= fleet.destination_system.name %>,
+            <%= fleet.distance_remaining %> remaining
+          <% end %>
+        </li>
+        <li>Speed: <%= fleet.speed %>, Ships: <%= fleet.ships.in_play.size %></li>
+        <li>Credits: C<%= fleet.credits %>, Bioplasm: <%= fleet.bioplasm %></li>
+      </ul>
+      <%= link_to "Edit", edit_galaxy_fleet_path(@galaxy, fleet) %>
+    </li>
+  <% end %>
+</ul>
+
+<p><%= link_to "Add Fleet", new_galaxy_fleet_path(@galaxy) %></p>

@@ -1,0 +1,83 @@
+<h1><%= @fleet.name %></h1>
+
+<p><%= link_to "Back to Fleets", galaxy_fleets_path(@galaxy) %></p>
+
+<p>
+  Commander: <%= @fleet.commander.name %><br>
+  Location:
+  <% if @fleet.in_system? %>
+    <%= @fleet.origin_system.name %>
+  <% else %>
+    In transit from <%= @fleet.origin_system.name %> to
+    <%= @fleet.destination_system.name %>,
+    <%= @fleet.distance_remaining %> remaining
+  <% end %>
+  <br>
+  Speed: <%= @fleet.speed %><br>
+  Credits: C<%= @fleet.credits %>, Bioplasm: <%= @fleet.bioplasm %>
+  <% if @fleet.bioplasm <= 0 && @ships_in_play.any? %>
+    <strong>(out of bioplasm: all ships are effectively disabled)</strong>
+  <% end %>
+</p>
+
+<p>
+  Flagship:
+  <% if @fleet.flagship.nil? %>
+    none set
+  <% else %>
+    <%= @fleet.flagship.display_name %>
+    <% if @fleet.flagship_destroyed? %>
+      <strong>(destroyed: the commander may need rescuing or a new flagship)</strong>
+    <% end %>
+  <% end %>
+</p>
+
+<h3>Cargo</h3>
+<p>
+  Used: <%= @fleet.cargo_used %> / Capacity: <%= @fleet.cargo_capacity %>
+  <% if @fleet.cargo_used > @fleet.cargo_capacity %>
+    <strong>(over capacity)</strong>
+  <% end %>
+</p>
+<% if @fleet.cargo.empty? %>
+  <p>Empty.</p>
+<% else %>
+  <p><%= @fleet.cargo.map { |resource, amount| "#{amount} #{resource}" }.join(", ") %></p>
+<% end %>
+
+<h3>Standing Orders</h3>
+<% if @fleet.standing_orders.present? %>
+  <%= simple_format(@fleet.standing_orders) %>
+<% else %>
+  <p>None.</p>
+<% end %>
+
+<h3>Ships</h3>
+<% if @ships_in_play.empty? %>
+  <p>No ships.</p>
+<% end %>
+<ul>
+  <% @ships_in_play.each do |ship| %>
+    <li>
+      <strong><%= ship.display_name %></strong>
+      (<%= ship.ship_design.name %>, <%= ship.ship_design.code %>)
+      <%= "- DISABLED" if ship.status_disabled? %>
+      <ul>
+        <li>Projectile: Attack <%= ship.projectile_attack %> / Defense <%= ship.projectile_defense %></li>
+        <li>Beam: Attack <%= ship.beam_attack %> / Defense <%= ship.beam_defense %></li>
+        <li>Jump Power: <%= ship.jump_power %>, Size: <%= ship.size %></li>
+      </ul>
+    </li>
+  <% end %>
+</ul>
+
+<% if @destroyed_ships.any? %>
+  <h3>Destroyed Ships</h3>
+  <ul style="opacity: 0.5;">
+    <% @destroyed_ships.each do |ship| %>
+      <li><%= ship.display_name %> (<%= ship.ship_design.name %>)</li>
+    <% end %>
+  </ul>
+<% end %>
+
+<p><%= link_to "Edit Fleet", edit_galaxy_fleet_path(@galaxy, @fleet) %></p>
