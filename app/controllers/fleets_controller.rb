@@ -11,6 +11,7 @@ class FleetsController < ApplicationController
   def show
     @ships_in_play = @fleet.ships_in_play.to_a
     @destroyed_ships = @fleet.destroyed_ships.to_a
+    @ship_designs = @galaxy.ship_designs.order(:name)
   end
 
   def new
@@ -64,7 +65,7 @@ class FleetsController < ApplicationController
   def fleet_params
     params.require(:fleet).permit(
       :name, :commander_id, :origin_system_id, :destination_system_id, :distance_remaining,
-      :credits, :bioplasm, :standing_orders
+      :credits, :bioplasm, :standing_orders, :flagship_id
     )
   end
 

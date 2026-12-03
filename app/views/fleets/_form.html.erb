@@ -53,6 +53,14 @@
     <%= f.text_area :standing_orders, rows: 3 %>
   </div>
 
+  <% if @fleet.persisted? %>
+    <div class="field">
+      <%= f.label :flagship_id, "Flagship" %>
+      <%= f.collection_select :flagship_id, @fleet.ships_in_play, :id, :display_name,
+            include_blank: "None" %>
+    </div>
+  <% end %>
+
   <div class="actions">
     <%= f.submit %>
   </div>

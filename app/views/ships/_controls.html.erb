@@ -1,0 +1,22 @@
+<details>
+  <summary>Edit</summary>
+  <%= form_with model: ship, url: ship_path(ship), method: :patch, local: true do |f| %>
+    <div class="field">
+      <label>
+        Name
+        <%= f.text_field :name %>
+      </label>
+    </div>
+    <div class="field">
+      <label>
+        Status
+        <%= f.select :status, Ship.statuses.keys.map { |s| [s.humanize, s] } %>
+      </label>
+    </div>
+    <div class="actions">
+      <%= f.submit "Update Ship" %>
+    </div>
+  <% end %>
+  <%= button_to "Perma-Delete Ship", ship_path(ship), method: :delete,
+        form: { onsubmit: "return confirm('Permanently delete this ship from the game?');" } %>
+</details>

@@ -67,15 +67,41 @@
         <li>Beam: Attack <%= ship.beam_attack %> / Defense <%= ship.beam_defense %></li>
         <li>Jump Power: <%= ship.jump_power %>, Size: <%= ship.size %></li>
       </ul>
+      <%= render "ships/controls", ship: ship %>
     </li>
   <% end %>
 </ul>
+
+<h4>Add Ship</h4>
+<% if @ship_designs.empty? %>
+  <p>No ship designs in this galaxy yet.</p>
+<% else %>
+  <%= form_with model: Ship.new, url: galaxy_fleet_ships_path(@galaxy, @fleet), local: true do |f| %>
+    <div class="field">
+      <%= f.label :ship_design_id, "Design" %>
+      <%= f.collection_select :ship_design_id, @ship_designs, :id,
+            ->(d) { "#{d.name} (#{d.code})" } %>
+    </div>
+
+    <div class="field">
+      <%= f.label :name, "Ship name (optional)" %>
+      <%= f.text_field :name %>
+    </div>
+
+    <div class="actions">
+      <%= f.submit "Add Ship" %>
+    </div>
+  <% end %>
+<% end %>
 
 <% if @destroyed_ships.any? %>
   <h3>Destroyed Ships</h3>
   <ul style="opacity: 0.5;">
     <% @destroyed_ships.each do |ship| %>
-      <li><%= ship.display_name %> (<%= ship.ship_design.name %>)</li>
+      <li>
+        <%= ship.display_name %> (<%= ship.ship_design.name %>)
+        <%= render "ships/controls", ship: ship %>
+      </li>
     <% end %>
   </ul>
 <% end %>

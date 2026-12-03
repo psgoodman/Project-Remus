@@ -20,16 +20,19 @@
 
 </svg>
 
-<div class="row">
-  <div class="large-4 small-6 columns">
+<div class="grid-x grid-margin-x">
+  <div class="cell small-6 large-3">
     <%= link_to "Commanders", galaxy_commanders_path(@galaxy) %>
   </div>
   <% if gm_or_admin?(@galaxy) %>
-    <div class="large-4 small-6 columns">
+    <div class="cell small-6 large-3">
       <%= link_to "Ship Designs", galaxy_ship_designs_path(@galaxy) %>
     </div>
+    <div class="cell small-6 large-3">
+      <%= link_to "Fleets", galaxy_fleets_path(@galaxy) %>
+    </div>
   <% end %>
-  <div class="large-4 small-6 columns">
+  <div class="cell small-6 large-3">
     <% if gm_or_admin?(@galaxy) %>
       <div class="actions">
         <%= button_to "Delete This Galaxy", @galaxy, method: :delete,
