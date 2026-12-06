@@ -1,0 +1,54 @@
+<h1>Advance Day</h1>
+
+<p><%= link_to "Back to #{@galaxy.name}", galaxy_path(@galaxy) %></p>
+
+<% if @advances.empty? %>
+  <p>No fleets in this galaxy.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Fleet</th>
+        <th>Commander</th>
+        <th>Location</th>
+        <th>Distance</th>
+        <th>Bioplasm</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @advances.each do |advance| %>
+        <% fleet = advance.fleet %>
+        <tr>
+          <td><%= link_to fleet.name, galaxy_fleet_path(@galaxy, fleet) %></td>
+          <td><%= fleet.commander.name %></td>
+          <td>
+            <% if fleet.in_system? %>
+              <%= fleet.origin_system.name %>
+            <% else %>
+              <%= fleet.origin_system.name %> to <%= fleet.destination_system.name %>
+            <% end %>
+            <% if advance.arrived? %>
+              &rarr; <%= advance.origin_system.name %>
+            <% end %>
+          </td>
+          <td><%= fleet.distance_remaining %> &rarr; <%= advance.distance_remaining %></td>
+          <td><%= fleet.bioplasm %> &rarr; <%= advance.bioplasm %></td>
+          <td>
+            <% if advance.arrived? %>
+              <strong>Arrives</strong>
+            <% elsif !advance.changed? %>
+              No change
+            <% end %>
+            <% if fleet.bioplasm > 0 && advance.bioplasm.zero? %>
+              <strong>Runs out of bioplasm</strong>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%= button_to "Apply Day", galaxy_advance_day_path(@galaxy), method: :post,
+        form: { onsubmit: "return confirm('Advance the day for all fleets in this galaxy?');" } %>
+<% end %>

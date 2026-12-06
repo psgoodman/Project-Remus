@@ -16,6 +16,7 @@ Rails.application.routes.draw do
     resources :fleets, only: [:index, :new, :create, :show, :edit, :update] do
       resources :ships, only: [:create, :update, :destroy], shallow: true
     end
+    resource :advance_day, only: [:show, :create]
   end
   resources :users, only: [:show]
   resources :systems, only: [:edit, :update]
