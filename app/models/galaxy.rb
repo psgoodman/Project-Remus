@@ -2,6 +2,7 @@ require_relative "system.rb"
 require 'csv'
 
 class Galaxy < ApplicationRecord
+  has_many :log_entries, dependent: :delete_all
   has_many :commanders, dependent: :destroy
   has_many :systems, dependent: :destroy
   has_many :users, through: :commanders

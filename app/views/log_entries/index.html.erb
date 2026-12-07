@@ -1,0 +1,36 @@
+<h1>Log</h1>
+<p>Current day: <strong><%= @galaxy.game_day %></strong></p>
+
+<p><%= link_to "Back to #{@galaxy.name}", galaxy_path(@galaxy) %></p>
+
+<% if @log_entries.empty? %>
+  <p>Nothing has been logged yet.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Day</th>
+        <th>Subject</th>
+        <th>What happened</th>
+        <th>Kind</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @log_entries.each do |entry| %>
+        <tr>
+          <td><%= entry.game_day %></td>
+          <td><%= entry.subject_name %></td>
+          <td><%= entry.summary %></td>
+          <td><%= entry.kind.humanize %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <p>
+    Showing <%= @log_entries.size %> of <%= @total %>.
+    <% if @total > @log_entries.size %>
+      <%= link_to "Show more", galaxy_log_entries_path(@galaxy, limit: @limit + LogEntriesController::PAGE_SIZE) %>
+    <% end %>
+  </p>
+<% end %>

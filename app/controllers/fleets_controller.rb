@@ -35,7 +35,16 @@ class FleetsController < ApplicationController
   def update
     @fleet.assign_attributes(fleet_params)
     @fleet.cargo = parse_cargo(params[:cargo_text]) if params.key?(:cargo_text)
-    if commander_in_galaxy? && @fleet.save
+    saved = false
+    if commander_in_galaxy?
+      Fleet.transaction do
+        saved = @fleet.save
+        if saved
+          LogEntry.record_fleet_change(galaxy: @galaxy, fleet: @fleet, kind: "gm_edit")
+        end
+      end
+    end
+    if saved
       redirect_to galaxy_fleet_path(@galaxy, @fleet), notice: "Fleet updated."
     else
       render :edit

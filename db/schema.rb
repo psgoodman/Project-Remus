@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_01_055710) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_07_001336) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -51,6 +51,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_055710) do
     t.string "name", null: false
     t.integer "rings"
     t.integer "gm_id"
+    t.integer "game_day", default: 0, null: false
   end
 
   create_table "links", force: :cascade do |t|
@@ -59,6 +60,22 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_055710) do
     t.datetime "created_at"
     t.datetime "updated_at"
     t.integer "length", default: 5, null: false
+  end
+
+  create_table "log_entries", force: :cascade do |t|
+    t.bigint "galaxy_id", null: false
+    t.string "subject_type"
+    t.bigint "subject_id"
+    t.string "subject_name", null: false
+    t.integer "game_day", null: false
+    t.string "kind", null: false
+    t.jsonb "changes_data", default: {}, null: false
+    t.string "summary", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["galaxy_id", "game_day"], name: "index_log_entries_on_galaxy_id_and_game_day"
+    t.index ["galaxy_id"], name: "index_log_entries_on_galaxy_id"
+    t.index ["subject_type", "subject_id"], name: "index_log_entries_on_subject"
   end
 
   create_table "ship_designs", force: :cascade do |t|
@@ -135,6 +152,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_01_055710) do
   add_foreign_key "fleets", "ships", column: "flagship_id", on_delete: :nullify
   add_foreign_key "fleets", "systems", column: "destination_system_id"
   add_foreign_key "fleets", "systems", column: "origin_system_id"
+  add_foreign_key "log_entries", "galaxies"
   add_foreign_key "ship_designs", "commanders", column: "creator_id", on_delete: :nullify
   add_foreign_key "ship_designs", "galaxies"
   add_foreign_key "ships", "fleets"
