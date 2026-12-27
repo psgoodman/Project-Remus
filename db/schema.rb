@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_07_001336) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_15_052024) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -116,6 +116,25 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_07_001336) do
     t.index ["ship_design_id"], name: "index_ships_on_ship_design_id"
   end
 
+  create_table "structures", force: :cascade do |t|
+    t.bigint "system_id", null: false
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.bigint "owner_id"
+    t.bigint "parent_id"
+    t.string "status", default: "online", null: false
+    t.integer "build_progress", default: 0, null: false
+    t.integer "build_total", default: 0, null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "level", default: 1, null: false
+    t.index ["owner_id"], name: "index_structures_on_owner_id"
+    t.index ["parent_id"], name: "index_structures_on_parent_id"
+    t.index ["system_id", "kind"], name: "index_structures_on_system_id_and_kind"
+    t.index ["system_id"], name: "index_structures_on_system_id"
+  end
+
   create_table "systems", force: :cascade do |t|
     t.string "name", null: false
     t.integer "galaxy_id", null: false
@@ -157,4 +176,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_07_001336) do
   add_foreign_key "ship_designs", "galaxies"
   add_foreign_key "ships", "fleets"
   add_foreign_key "ships", "ship_designs"
+  add_foreign_key "structures", "commanders", column: "owner_id", on_delete: :nullify
+  add_foreign_key "structures", "structures", column: "parent_id", on_delete: :cascade
+  add_foreign_key "structures", "systems"
 end

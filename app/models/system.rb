@@ -1,6 +1,7 @@
 class System < ApplicationRecord
 
   belongs_to :galaxy
+  has_many :structures, dependent: :delete_all
   has_many :destination_links, class_name: "Link",
     foreign_key: :destination_system_id, dependent: :destroy
   has_many :origin_links, class_name: "Link",

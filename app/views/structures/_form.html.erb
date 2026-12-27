@@ -1,0 +1,67 @@
+<%= form_with model: [@galaxy, @structure], local: true,
+      html: { data: { structure_form: true,
+                      kinds: Structure::KINDS.transform_values { |rules|
+                        { bp: rules[:levels][0][:bp], needs_parent: rules[:needs_parent] }
+                      }.to_json } } do |f| %>
+  <% if @structure.errors.any? %>
+    <div class="flash flash-alert">
+      <%= @structure.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="grid-x grid-margin-x">
+    <div class="cell small-12 medium-4">
+      <%= f.label :system_id, "System" %>
+      <%= f.collection_select :system_id, @systems, :id, :name %>
+    </div>
+    <div class="cell small-12 medium-4">
+      <%= f.label :kind, "Kind" %>
+      <%= f.select :kind, Structure::KINDS.keys.map { |k| [k.titleize, k] } %>
+    </div>
+    <div class="cell small-12 medium-4">
+      <%= f.label :name, "Name" %>
+      <%= f.text_field :name %>
+    </div>
+  </div>
+
+  <div class="grid-x grid-margin-x">
+    <div class="cell small-12 medium-4" data-role="resource-field">
+      <%= label_tag :resource, "Resource (deposits only)" %>
+      <%= text_field_tag :resource, params[:resource] || @structure.resource %>
+    </div>
+    <div class="cell small-12 medium-4" data-role="parent-field">
+      <%= f.label :parent_id, "Deposit to build on (mines only)" %>
+      <%= f.collection_select :parent_id, @open_deposits, :id,
+            ->(d) { "#{d.system.name}: #{d.name} (#{d.resource})" },
+            include_blank: "None" %>
+    </div>
+    <div class="cell small-12 medium-4">
+      <%= f.label :owner_id, "Owner" %>
+      <%= f.collection_select :owner_id, @commanders, :id, :name, include_blank: "None" %>
+    </div>
+  </div>
+
+  <div class="grid-x grid-margin-x">
+    <div class="cell small-6 medium-3">
+      <%= f.label :level, "Level" %>
+      <%= f.number_field :level, min: 1 %>
+    </div>
+    <div class="cell small-6 medium-3">
+      <%= f.label :status, "Status" %>
+      <%= f.select :status, Structure::STATUSES.map { |s| [s.titleize, s] } %>
+    </div>
+    <div class="cell small-6 medium-3">
+      <%= f.label :build_progress, "Build progress (BP)" %>
+      <%= f.number_field :build_progress, min: 0 %>
+    </div>
+    <div class="cell small-6 medium-3">
+      <%= f.label :build_total, "Build total (BP, blank = default)" %>
+      <%= f.number_field :build_total, min: 0,
+            value: (@structure.build_total if @structure.persisted? || @structure.errors.any?) %>
+    </div>
+  </div>
+
+  <div class="actions">
+    <%= f.submit(@structure.persisted? ? "Update Structure" : "Add Structure") %>
+  </div>
+<% end %>

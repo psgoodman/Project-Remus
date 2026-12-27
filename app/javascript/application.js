@@ -2,3 +2,5 @@
 import "foundation-sites";
 import $ from "jquery";
 $(document).foundation();
+
+import "./structures/form";

@@ -98,5 +98,18 @@ class LogEntry < ApplicationRecord
     )
   end
 
+  # For structure events (created, edited, deleted). Logged against the
+  # structure itself, with the summary written by the caller.
+  def self.record_structure_event(galaxy:, structure:, kind:, summary:, changes: {}, game_day: galaxy.game_day)
+    galaxy.log_entries.create!(
+      subject: structure,
+      subject_name: structure.name,
+      game_day: game_day,
+      kind: kind,
+      changes_data: changes,
+      summary: summary
+    )
+  end
+
   private_class_method :describe_fleet_field, :record_name, :ship_name, :cargo_diff
 end

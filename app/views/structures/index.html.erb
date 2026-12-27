@@ -1,0 +1,41 @@
+<h1>Structures</h1>
+
+<p><%= link_to "Back to #{@galaxy.name}", galaxy_path(@galaxy) %></p>
+<p><%= link_to "Add Structure", new_galaxy_structure_path(@galaxy) %></p>
+
+<% if @structures.empty? %>
+  <p>No structures in this galaxy yet.</p>
+<% else %>
+  <% @structures.group_by(&:system).each do |system, structures| %>
+    <h3><%= system.name %></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Kind</th>
+          <th>Level</th>
+          <th>Status</th>
+          <th>Owner</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% structures.each do |structure| %>
+          <tr>
+            <td><%= structure.name %></td>
+            <td><%= structure.kind.titleize %></td>
+            <td><%= structure.level %></td>
+            <td>
+              <%= structure.status_label %>
+              <% if structure.status == "under_construction" %>
+                (<%= structure.build_progress %> / <%= structure.build_total %> BP)
+              <% end %>
+            </td>
+            <td><%= structure.owner&.name || "none" %></td>
+            <td><%= link_to "Edit", edit_galaxy_structure_path(@galaxy, structure) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+<% end %>
