@@ -5,6 +5,7 @@ class AdvanceDaysController < ApplicationController
 
   def show
     @advances = galaxy_fleets.map { |fleet| DayAdvance.new(fleet) }
+    @structure_advances = StructureAdvance.from_advances(@advances)
   end
 
   # Recomputes each fleet's day at the moment of the click, then saves the
@@ -26,6 +27,7 @@ class AdvanceDaysController < ApplicationController
           game_day: day, summary: summary)
         updated += 1
       end
+      apply_construction(day)
       @galaxy.increment!(:game_day)
     end
     redirect_to galaxy_advance_day_path(@galaxy),
@@ -65,5 +67,40 @@ class AdvanceDaysController < ApplicationController
     end
     parts << "bioplasm #{fleet.bioplasm} to #{advance.bioplasm}" if advance.bioplasm_used > 0
     parts.join("; ").sub(/\A./, &:upcase)
+  end
+
+  # Saves each worked-on structure's new progress. A structure that completes
+  # goes online (or gains a level, for an upgrade), and every fleet working on
+  # it is cleared from the target. Each structure change is logged.
+  def apply_construction(day)
+    # Rebuilt from the database here, so it uses the fleets as just saved.
+    advances = galaxy_fleets.map { |fleet| DayAdvance.new(fleet) }
+    StructureAdvance.from_advances(advances).each do |sa|
+      structure = sa.structure
+      summary = "#{structure.name}: build progress #{structure.build_progress} to #{sa.build_progress}"
+      structure.build_progress = sa.build_progress
+
+      if sa.completes?
+        if sa.upgrade?
+          structure.level = sa.new_level
+          structure.data = structure.data.except("upgrading_to")
+          summary += "; upgrade complete, now level #{structure.level}"
+        else
+          structure.status = "online"
+          summary += "; construction complete"
+        end
+        structure.build_progress = 0
+        structure.build_total = 0
+      end
+      summary += "; #{sa.surplus} BP surplus unused" if sa.surplus > 0
+
+      changes = structure.changes.slice("build_progress", "build_total", "status", "level", "data")
+      structure.save!
+      if sa.completes?
+        sa.advances.each { |a| a.fleet.update!(construction_target: nil) }
+      end
+      LogEntry.record_structure_event(galaxy: @galaxy, structure: structure,
+        kind: "advance_day_construction", summary: summary, changes: changes, game_day: day)
+    end
   end
 end

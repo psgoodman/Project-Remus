@@ -50,6 +50,42 @@
     </tbody>
   </table>
 
+  <% if @structure_advances.any? %>
+    <h3>Construction</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Structure</th>
+          <th>System</th>
+          <th>Workers</th>
+          <th>Progress</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @structure_advances.each do |sa| %>
+          <tr>
+            <td><%= sa.structure.name %> (<%= sa.structure.kind.titleize %>)</td>
+            <td><%= sa.structure.system.name %></td>
+            <td><%= sa.advances.map { |a| a.fleet.name }.to_sentence %></td>
+            <td>
+              <%= sa.structure.build_progress %> &rarr; <%= sa.build_progress %>
+              / <%= sa.structure.build_total %> BP (+<%= sa.output %>)
+            </td>
+            <td>
+              <% if sa.completes? %>
+                <strong><%= sa.upgrade? ? "Upgrade completes (level #{sa.new_level})" : "Completes" %></strong>
+              <% end %>
+              <% if sa.surplus > 0 %>
+                Surplus: <%= sa.surplus %> BP unused
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
   <%= button_to "Apply Day", galaxy_advance_day_path(@galaxy), method: :post,
         form: { onsubmit: "return confirm('Advance the day for all fleets in this galaxy?');" } %>
 <% end %>

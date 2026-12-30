@@ -5,6 +5,7 @@ class Fleet < ApplicationRecord
 
   has_many :ships, dependent: :destroy
   belongs_to :flagship, class_name: "Ship", optional: true
+  belongs_to :construction_target, class_name: "Structure", optional: true
 
   delegate :galaxy, to: :commander
 
@@ -18,6 +19,7 @@ class Fleet < ApplicationRecord
   validate :systems_in_commanders_galaxy
   validate :cargo_well_formed
   validate :flagship_in_this_fleet
+  validate :construction_target_here
 
   def flagship_destroyed?
     flagship.present? && flagship.status_destroyed?
@@ -57,7 +59,13 @@ class Fleet < ApplicationRecord
   # Disabled ships keep their capacity, since the rules only reduce
   # attacks, Jump Power, Mining, and Construction. Destroyed ships don't count.
   def cargo_capacity
-    ships_in_play.map(&:cargo_capacity).sum
+    ships_in_play.sum(&:cargo_capacity)
+  end
+
+  # Total Construction rating of ships in play. Ship#construction already
+  # reads 0 for disabled ships and for a fleet out of bioplasm.
+  def construction_rating
+    ships_in_play.sum(&:construction)
   end
 
   private
@@ -112,5 +120,15 @@ class Fleet < ApplicationRecord
   def flagship_in_this_fleet
     return if flagship.nil?
     errors.add(:flagship, "must be a ship in this fleet") unless flagship.fleet_id == id
+  end
+
+  # A fleet can only work on a structure in the system it is sitting in.
+  def construction_target_here
+    return if construction_target.nil?
+    if in_transit?
+      errors.add(:construction_target, "can't be set while the fleet is in transit")
+    elsif construction_target.system_id != origin_system_id
+      errors.add(:construction_target, "must be in the fleet's current system")
+    end
   end
 end

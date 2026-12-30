@@ -18,7 +18,11 @@ Rails.application.routes.draw do
     end
     resource :advance_day, only: [:show, :create]
     resources :log_entries, only: [:index]
-    resources :structures, only: [:index, :new, :create, :edit, :update]
+    resources :structures, only: [:index, :new, :create, :edit, :update] do
+      member do
+        post :start_upgrade
+      end
+    end
   end
   resources :users, only: [:show]
   resources :systems, only: [:edit, :update]

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_15_052024) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_27_015115) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -40,8 +40,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_052024) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "flagship_id"
+    t.bigint "construction_target_id"
     t.index ["commander_id", "name"], name: "index_fleets_on_commander_id_and_name", unique: true
     t.index ["commander_id"], name: "index_fleets_on_commander_id"
+    t.index ["construction_target_id"], name: "index_fleets_on_construction_target_id"
     t.index ["destination_system_id"], name: "index_fleets_on_destination_system_id"
     t.index ["flagship_id"], name: "index_fleets_on_flagship_id"
     t.index ["origin_system_id"], name: "index_fleets_on_origin_system_id"
@@ -169,6 +171,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_052024) do
   add_foreign_key "commanders", "users"
   add_foreign_key "fleets", "commanders"
   add_foreign_key "fleets", "ships", column: "flagship_id", on_delete: :nullify
+  add_foreign_key "fleets", "structures", column: "construction_target_id", on_delete: :nullify
   add_foreign_key "fleets", "systems", column: "destination_system_id"
   add_foreign_key "fleets", "systems", column: "origin_system_id"
   add_foreign_key "log_entries", "galaxies"

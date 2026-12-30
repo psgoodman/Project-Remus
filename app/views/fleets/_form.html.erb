@@ -59,6 +59,13 @@
       <%= f.collection_select :flagship_id, @fleet.ships_in_play, :id, :display_name,
             include_blank: "None" %>
     </div>
+
+    <div class="field">
+      <%= f.label :construction_target_id, "Construction target" %>
+      <%= f.collection_select :construction_target_id, @construction_targets, :id,
+            ->(s) { "#{s.name} (#{s.kind.titleize})" },
+            include_blank: "None" %>
+    </div>
   <% end %>
 
   <div class="actions">

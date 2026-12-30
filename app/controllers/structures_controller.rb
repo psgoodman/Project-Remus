@@ -2,7 +2,7 @@ class StructuresController < ApplicationController
   before_action :authenticate_user!
   before_action :set_galaxy
   before_action :require_gm
-  before_action :set_structure, only: [:edit, :update]
+  before_action :set_structure, only: [:edit, :update, :start_upgrade]
 
   def index
     @structures = Structure.joins(:system)
@@ -53,7 +53,8 @@ class StructuresController < ApplicationController
     if @structure.deposit? || params[:resource].present?
       @structure.data = @structure.data.merge("resource" => params[:resource].to_s)
     end
-    apply_default_build_total if params.dig(:structure, :build_total).present?
+    @structure.build_progress = 0 if @structure.build_progress.nil?
+    @structure.build_total = 0 if @structure.build_total.nil?
 
     saved = false
     Structure.transaction do
@@ -76,6 +77,28 @@ class StructuresController < ApplicationController
       load_form_options
       render :edit
     end
+  end
+
+  def start_upgrade
+    unless @structure.upgradable?
+      redirect_to galaxy_structures_path(@galaxy),
+        alert: "#{@structure.name} can't be upgraded right now."
+      return
+    end
+
+    cost = @structure.next_level_rules[:cost]
+    Structure.transaction do
+      @structure.start_upgrade!
+      LogEntry.record_structure_event(galaxy: @galaxy, structure: @structure,
+        kind: "gm_structure_upgrade_start",
+        summary: "#{@structure.name}: upgrade to level #{@structure.data['upgrading_to']} started " \
+                 "(#{@structure.build_total} BP)",
+        changes: @structure.saved_changes.slice("build_progress", "build_total", "data"))
+    end
+
+    cost_text = cost.present? ? cost.map { |resource, amount| "#{amount} #{resource}" }.to_sentence : "none"
+    redirect_to galaxy_structures_path(@galaxy),
+      notice: "Upgrade to level #{@structure.data['upgrading_to']} started. Cost to pay by hand: #{cost_text}."
   end
 
   private

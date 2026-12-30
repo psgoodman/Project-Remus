@@ -29,10 +29,22 @@
               <%= structure.status_label %>
               <% if structure.status == "under_construction" %>
                 (<%= structure.build_progress %> / <%= structure.build_total %> BP)
+              <% elsif structure.data.key?("upgrading_to") %>
+                (upgrading to level <%= structure.data["upgrading_to"] %>:
+                <%= structure.build_progress %> / <%= structure.build_total %> BP)
               <% end %>
             </td>
             <td><%= structure.owner&.name || "none" %></td>
-            <td><%= link_to "Edit", edit_galaxy_structure_path(@galaxy, structure) %></td>
+            <td>
+              <%= link_to "Edit", edit_galaxy_structure_path(@galaxy, structure) %>
+              <% if structure.upgradable? %>
+                <% cost = structure.next_level_rules[:cost] %>
+                <% cost_text = cost.present? ? cost.map { |resource, amount| "#{amount} #{resource}" }.to_sentence : "no listed cost" %>
+                <%= button_to "Start upgrade", start_upgrade_galaxy_structure_path(@galaxy, structure),
+                      method: :post,
+                      form: { onsubmit: "return confirm('Start upgrade to level #{structure.level + 1}? Cost to pay by hand: #{cost_text}.');" } %>
+              <% end %>
+            </td>
           </tr>
         <% end %>
       </tbody>

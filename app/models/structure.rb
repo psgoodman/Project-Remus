@@ -76,6 +76,28 @@ class Structure < ApplicationRecord
     status.humanize
   end
 
+  # Being built for the first time, or being upgraded while online.
+  def in_progress?
+    status == "under_construction" || data.key?("upgrading_to")
+  end
+
+  # Online, not already being upgraded, and not at the top level.
+  def upgradable?
+    status == "online" && !in_progress? && next_level_rules.present?
+  end
+
+  # Starts an upgrade project: the structure keeps working at its current
+  # level while progress accumulates toward the next one.
+  def start_upgrade!
+    rules = next_level_rules
+    raise ArgumentError, "#{name} can't be upgraded" unless upgradable?
+    update!(
+      data: data.merge("upgrading_to" => level + 1),
+      build_progress: 0,
+      build_total: rules[:bp]
+    )
+  end
+
   # The rules for this structure's current level (what it can do right now).
   def level_rules
     KINDS.dig(kind, :levels, level - 1)

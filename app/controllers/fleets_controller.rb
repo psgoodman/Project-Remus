@@ -3,6 +3,7 @@ class FleetsController < ApplicationController
   before_action :set_galaxy
   before_action :require_gm
   before_action :set_fleet, only: [:show, :edit, :update]
+  before_action :load_construction_targets, only: [:edit, :update]
 
   def index
     @fleets = @galaxy.fleets.order(:name)
@@ -61,6 +62,19 @@ class FleetsController < ApplicationController
     @fleet = @galaxy.fleets.find(params[:id])
   end
 
+  def load_construction_targets
+    @construction_targets = construction_target_options
+  end
+
+  # Structures a fleet could work on: in its current system, and still being
+  # built or upgraded. Empty for a new fleet or one in transit.
+  def construction_target_options
+    return Structure.none if @fleet.nil? || @fleet.new_record? || @fleet.in_transit?
+    Structure.where(system_id: @fleet.origin_system_id)
+             .where("status = 'under_construction' OR data ? 'upgrading_to'")
+             .order(:name)
+  end
+
   def require_gm
     require_gm!(@galaxy, "Only the GM can access full fleet info.")
   end
@@ -74,7 +88,7 @@ class FleetsController < ApplicationController
   def fleet_params
     params.require(:fleet).permit(
       :name, :commander_id, :origin_system_id, :destination_system_id, :distance_remaining,
-      :credits, :bioplasm, :standing_orders, :flagship_id
+      :credits, :bioplasm, :standing_orders, :flagship_id, :construction_target_id
     )
   end
 

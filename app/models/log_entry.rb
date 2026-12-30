@@ -9,7 +9,7 @@ class LogEntry < ApplicationRecord
 
   FLEET_FIELDS = %w[
     name commander_id origin_system_id destination_system_id distance_remaining
-    credits bioplasm cargo standing_orders flagship_id
+    credits bioplasm cargo standing_orders flagship_id construction_target_id
   ].freeze
 
   # Call right after a successful fleet save: it reads fleet.saved_changes.
@@ -35,13 +35,14 @@ class LogEntry < ApplicationRecord
 
   def self.describe_fleet_field(field, old, new)
     case field
-    when "name"                  then "renamed from #{old} to #{new}"
-    when "commander_id"          then "commander #{record_name(Commander, old)} to #{record_name(Commander, new)}"
-    when "origin_system_id"      then "origin #{record_name(System, old)} to #{record_name(System, new)}"
-    when "destination_system_id" then "destination #{record_name(System, old)} to #{record_name(System, new)}"
-    when "flagship_id"           then "flagship #{ship_name(old)} to #{ship_name(new)}"
-    when "standing_orders"       then "standing orders changed"
-    when "cargo"                 then "cargo: #{cargo_diff(old, new)}"
+    when "name"                   then "renamed from #{old} to #{new}"
+    when "commander_id"           then "commander #{record_name(Commander, old)} to #{record_name(Commander, new)}"
+    when "origin_system_id"       then "origin #{record_name(System, old)} to #{record_name(System, new)}"
+    when "destination_system_id"  then "destination #{record_name(System, old)} to #{record_name(System, new)}"
+    when "flagship_id"            then "flagship #{ship_name(old)} to #{ship_name(new)}"
+    when "construction_target_id" then "construction target #{record_name(Structure, old)} to #{record_name(Structure, new)}"
+    when "standing_orders"        then "standing orders changed"
+    when "cargo"                  then "cargo: #{cargo_diff(old, new)}"
     else "#{field.humanize.downcase} #{old} to #{new}"
     end
   end
