@@ -1,37 +1,116 @@
-<div class="row" id="title">
-  <div class="small-8 large-centered column" >
-    <h2 id="system_name"><%= @system.name %></h2>
-  </div>
-</div>
-<div class="row" class="back-to-map">
-  <p><%= link_to "Back to #{@system.galaxy.name} Map", @system.galaxy %></p>
-</div>
-<div class="row">
-  <div class="large-11 column">
+<h2 id="system_name"><%= @system.name %></h2>
+
+<p><%= link_to "Back to #{@system.galaxy.name} Map", @system.galaxy %></p>
+
+<div class="grid-x grid-margin-x">
+  <div class="cell small-12 medium-6 large-4">
     <p>Ore Reserves: <%= @system.ore_reserves %></p>
     <% if gm_or_admin?(@system.galaxy) %>
-      <%= link_to "Edit This System", edit_system_path(@system) %>
+      <p><%= link_to "Edit This System", edit_system_path(@system) %></p>
     <% end %>
-    <div class="row">
-      <div class="large-5 small-6 column">
-        <h3>Connected Systems:</h3>
-        <ul>
-        <% @system.destination_links.includes(:origin_system).sort_by { |lane| lane.origin_system.name }.each do |lane| %>
-          <li>
-            <%= link_to lane.origin_system.name, galaxy_system_path(@system.galaxy, lane.origin_system) %>
-            <% if gm_or_admin?(@system.galaxy) %>
-              <%= form_for lane, url: link_path(lane), method: :patch, html: { style: "display: inline;" } do |f| %>
-                length
-                <%= f.number_field :length, min: 1, style: "width: 5rem; display: inline-block;" %>
-                <%= f.submit "Set" %>
-              <% end %>
-            <% else %>
-              (length <%= lane.length %>)
+
+    <h3>Connected Systems</h3>
+    <ul>
+      <% @system.destination_links.includes(:origin_system).sort_by { |lane| lane.origin_system.name }.each do |lane| %>
+        <li>
+          <%= link_to lane.origin_system.name, galaxy_system_path(@system.galaxy, lane.origin_system) %>
+          (length <%= lane.length %>)
+        </li>
+      <% end %>
+    </ul>
+  </div>
+
+  <div class="cell small-12 medium-6 large-8">
+    <% if gm_or_admin?(@system.galaxy) %>
+      <h3>Fleets Here</h3>
+      <% if @fleets_present.empty? %>
+        <p>None.</p>
+      <% else %>
+        <table>
+          <thead>
+            <tr>
+              <th>Fleet</th>
+              <th>Commander</th>
+              <th>Speed</th>
+              <th>Ships</th>
+              <th>Building</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @fleets_present.each do |fleet| %>
+              <tr>
+                <td><%= link_to fleet.name, galaxy_fleet_path(@system.galaxy, fleet) %></td>
+                <td><%= fleet.commander.name %></td>
+                <td><%= fleet.speed %></td>
+                <td><%= fleet.ships_in_play.size %></td>
+                <td><%= fleet.construction_target&.name %></td>
+              </tr>
             <% end %>
-          </li>
-        <% end %>
-        </ul>
-      </div>
-    </div>
+          </tbody>
+        </table>
+      <% end %>
+
+      <% if @fleets_inbound.any? %>
+        <h3>Fleets Inbound</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Fleet</th>
+              <th>Commander</th>
+              <th>From</th>
+              <th>Distance left</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @fleets_inbound.each do |fleet| %>
+              <tr>
+                <td><%= link_to fleet.name, galaxy_fleet_path(@system.galaxy, fleet) %></td>
+                <td><%= fleet.commander.name %></td>
+                <td><%= fleet.origin_system.name %></td>
+                <td><%= fleet.distance_remaining %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+      <h3>Structures</h3>
+      <p><%= link_to "Add structure here", new_galaxy_structure_path(@system.galaxy, system_id: @system.id) %></p>
+      <% if @structures.empty? %>
+        <p>None.</p>
+      <% else %>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Kind</th>
+              <th>Level</th>
+              <th>Status</th>
+              <th>Owner</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @structures.each do |structure| %>
+              <tr>
+                <td><%= structure.name %></td>
+                <td><%= structure.kind.titleize %></td>
+                <td><%= structure.level %></td>
+                <td>
+                  <%= structure.status_label %>
+                  <% if structure.status == "under_construction" %>
+                    (<%= structure.build_progress %> / <%= structure.build_total %> BP)
+                  <% elsif structure.data.key?("upgrading_to") %>
+                    (upgrading to level <%= structure.data["upgrading_to"] %>:
+                    <%= structure.build_progress %> / <%= structure.build_total %> BP)
+                  <% end %>
+                </td>
+                <td><%= structure.owner&.name || "none" %></td>
+                <td><%= link_to "Edit", edit_galaxy_structure_path(@system.galaxy, structure) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+    <% end %>
   </div>
 </div>

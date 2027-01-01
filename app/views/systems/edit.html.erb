@@ -1,11 +1,9 @@
-<div class="row" id="title">
-  <div class="small-8 large-centered column" >
-    <h2 id="system_name">Edit <%= @system.name%></h2>
-  </div>
-</div>
+<h2 id="system_name">Edit <%= @system.name %></h2>
 
-<div class="row">
-  <div class="large-4 small-6 columns">
+<p><%= link_to "Back to #{@system.name}", galaxy_system_path(@system.galaxy, @system) %></p>
+
+<div class="grid-x grid-margin-x">
+  <div class="cell small-12 medium-6 large-4">
     <%= form_for @system do |f| %>
       <div class="field">
         <%= f.label :name %>
@@ -20,6 +18,22 @@
       <div class="actions">
         <%= f.submit "Save Changes" %>
       </div>
-    <%- end -%>
+    <% end %>
+  </div>
+
+  <div class="cell small-12 medium-6 large-8">
+    <h3>Lane Lengths</h3>
+    <ul>
+      <% @system.destination_links.includes(:origin_system).sort_by { |lane| lane.origin_system.name }.each do |lane| %>
+        <li>
+          <%= link_to lane.origin_system.name, galaxy_system_path(@system.galaxy, lane.origin_system) %>
+          <%= form_for lane, url: link_path(lane), method: :patch, html: { style: "display: inline;" } do |f| %>
+            length
+            <%= f.number_field :length, min: 1, style: "width: 5rem; display: inline-block;" %>
+            <%= f.submit "Set" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
   </div>
 </div>

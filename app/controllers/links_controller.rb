@@ -5,7 +5,6 @@ class LinksController < ApplicationController
 
   def update
     system = @link.destination_system
-    galaxy = system.galaxy
 
     # Lanes are stored as a pair of rows; find the opposite direction.
     reverse = Link.find_by(
@@ -24,7 +23,7 @@ class LinksController < ApplicationController
       flash[:alert] = "Couldn't update lane: #{e.record.errors.full_messages.to_sentence}"
     end
 
-    redirect_to galaxy_system_path(galaxy, system)
+    redirect_to edit_system_path(system)
   end
 
   private

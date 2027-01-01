@@ -12,7 +12,8 @@ class StructuresController < ApplicationController
   end
 
   def new
-    @structure = Structure.new(kind: "deposit")
+    @structure = Structure.new(kind: "deposit",
+                               system: @galaxy.systems.find_by(id: params[:system_id]))
     load_form_options
   end
 
